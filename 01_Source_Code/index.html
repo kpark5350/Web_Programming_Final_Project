@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A Christmas themed adaptive sliding puzzle game.">
+    <title>Santa's Workshop</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="JavaScript/game.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container navigation">
+            <a class="brand" href="#">🎄 Santa's Workshop</a>
+            <nav aria-label="Main navigation">
+                <a href="#game">Play</a>
+                <a href="#history">History</a>
+                <a href="#leaderboard">Leaderboard</a>
+                <a href="#about">About</a>
+                <button id="themeButton" class="small-button" type="button">Night Mode</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <span class="eyebrow">WINTER WORKSHOP 2026</span>
+            <h1>Santa's Workshop</h1>
+            <p>Slide the tiles, complete the picture, and bring Christmas magic back to the workshop.</p>
+            <a class="button primary" href="#game">Play Puzzle</a>
+            <div class="hero-decoration" aria-hidden="true">🎄 🎁 ⛄</div>
+        </section>
+
+        <section class="panel" id="account">
+            <h2>Player Account</h2>
+            <p>Sign in to save your progress and compete on the leaderboard.</p>
+
+            <form id="accountForm" class="account-form">
+                <div>
+                    <label for="playerName">Player Name</label>
+                    <input id="playerName" maxlength="30" autocomplete="username" placeholder="Enter your name" required>
+                </div>
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="At least 8 characters" required>
+                </div>
+                <div class="button-group">
+                    <button id="loginButton" class="primary" type="submit">Sign In</button>
+                    <button id="registerButton" type="button">Register</button>
+                </div>
+            </form>
+
+            <div id="signedIn" hidden>
+                <p>Welcome, <strong id="currentPlayer"></strong>!</p>
+                <button id="logoutButton" type="button">Sign Out</button>
+            </div>
+
+            <p id="accountStatus" class="notice" role="status">
+                Guest mode is available. Guest results are kept for this visit only.
+            </p>
+        </section>
+
+        <section class="section-heading" id="game">
+            <span class="eyebrow">LET'S PLAY</span>
+            <h2>Christmas Puzzle</h2>
+            <p>Move the tiles into the correct positions to complete the image.</p>
+        </section>
+
+        <div class="game-layout">
+            <section class="panel settings">
+                <h2>Game Settings</h2>
+
+                <label for="mode">Puzzle Theme</label>
+                <select id="mode">
+                    <option value="snowfall">Snowfall</option>
+                    <option value="aurora">Aurora</option>
+                    <option value="gift-glow">Gift Glow</option>
+                </select>
+
+                <label for="size">Board Size</label>
+                <select id="size">
+                    <option value="3">3 × 3</option>
+                    <option value="4" selected>4 × 4</option>
+                    <option value="5">5 × 5</option>
+                </select>
+
+                <label for="difficulty">Difficulty</label>
+                <select id="difficulty">
+                    <option value="adaptive" selected>Adaptive</option>
+                    <option value="easy">Easy</option>
+                    <option value="normal">Normal</option>
+                    <option value="hard">Hard</option>
+                </select>
+
+                <label for="shuffleType">Shuffle Style</label>
+                <select id="shuffleType">
+                    <option value="balanced">Balanced</option>
+                    <option value="row">Row Focus</option>
+                    <option value="column">Column Focus</option>
+                </select>
+
+                <div class="recommendation">
+                    <span>Recommended Difficulty</span>
+                    <strong id="recommended">Normal</strong>
+                    <p id="adaptiveReason">Complete three games to unlock personalized difficulty.</p>
+                </div>
+
+                <button id="shuffleButton" class="primary full-width" type="button">Shuffle & Start</button>
+                <button id="resetButton" class="full-width" type="button" disabled>Reset Game</button>
+
+                <p class="small-text">Settings apply when starting a new shuffled game.</p>
+
+                <div class="reference">
+                    <h3>Goal Image</h3>
+                    <img id="referenceImage" src="assets/snowfall.svg" alt="Completed Christmas puzzle">
+                </div>
+            </section>
+
+            <section class="panel game-panel">
+                <div class="game-heading">
+                    <div>
+                        <h2 id="activeMode">Snowfall</h2>
+                        <span id="activeDifficulty">4 × 4 · Normal</span>
+                    </div>
+                    <span class="tag">Undergraduate</span>
+                </div>
+
+                <div class="stats">
+                    <div class="stat">
+                        <span>Time</span>
+                        <strong id="timer">00:00</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Moves</span>
+                        <strong id="moves">0</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Hints Left</span>
+                        <strong id="hints">3</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Previews</span>
+                        <strong id="previews">2</strong>
+                    </div>
+                </div>
+
+                <div class="board-wrapper">
+                    <div id="board" class="board" role="group" aria-label="Sliding puzzle board"></div>
+
+                    <div id="previewOverlay" class="preview-overlay" hidden>
+                        <img id="previewImage" src="assets/snowfall.svg" alt="Full puzzle solution">
+                        <span>Magic Preview</span>
+                    </div>
+                </div>
+
+                <div class="button-group game-actions">
+                    <button id="hintButton" type="button" disabled>✨ Magic Hint</button>
+                    <button id="previewButton" type="button" disabled>👁 Preview</button>
+                    <button id="soundButton" type="button" aria-pressed="false">🔇 Sound Off</button>
+                </div>
+
+                <p id="gameStatus" class="notice" role="status">Shuffle the board to begin.</p>
+
+                <div id="celebration" class="celebration" role="status" hidden>
+                    <h2>🎉 Puzzle Complete!</h2>
+                    <p>Great job! Christmas magic has been restored.</p>
+                    <strong id="finalResult"></strong>
+                </div>
+            </section>
+        </div>
+
+        <section class="section-heading" id="history">
+            <span class="eyebrow">YOUR PROGRESS</span>
+            <h2>Game History & Analytics</h2>
+            <p>Review completed games and track your improvement.</p>
+        </section>
+
+        <section class="analytics-grid">
+            <div class="panel analytics-card">
+                <span>Completed Games</span>
+                <strong id="totalGames">0</strong>
+            </div>
+            <div class="panel analytics-card">
+                <span>Average Moves</span>
+                <strong id="averageMoves">0</strong>
+            </div>
+            <div class="panel analytics-card">
+                <span>Average Time</span>
+                <strong id="averageTime">0s</strong>
+            </div>
+            <div class="panel analytics-card">
+                <span>Best Time</span>
+                <strong id="bestTime">--</strong>
+            </div>
+        </section>
+
+        <section class="panel progress-panel">
+            <div class="progress-heading">
+                <div>
+                    <h2 id="rank">Starter Elf</h2>
+                    <p id="achievements">Complete your first puzzle to earn an achievement.</p>
+                </div>
+                <strong id="xp">0 XP</strong>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Experience progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpProgress">
+                <div id="xpBar"></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Recent Three Games</h2>
+            <p>Only completed games affect the next adaptive difficulty.</p>
+            <div id="recentGames" class="recent-grid"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Completed Game History</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Theme</th>
+                            <th scope="col">Size</th>
+                            <th scope="col">Difficulty</th>
+                            <th scope="col">Moves</th>
+                            <th scope="col">Time</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Storage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr>
+                            <td colspan="7">No completed games yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" id="leaderboard">
+            <div class="progress-heading">
+                <div>
+                    <h2>Workshop Leaderboard</h2>
+                    <p>Compare results with other players.</p>
+                </div>
+                <button id="refreshButton" type="button">Refresh</button>
+            </div>
+
+            <div class="leaderboard-filters">
+                <div>
+                    <label for="rankingSize">Board Size</label>
+                    <select id="rankingSize">
+                        <option value="3">3 × 3</option>
+                        <option value="4" selected>4 × 4</option>
+                        <option value="5">5 × 5</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="rankingDifficulty">Difficulty</label>
+                    <select id="rankingDifficulty">
+                        <option value="easy">Easy</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+
+            <p id="serverStatus" class="notice" role="status">Connecting to the server...</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Rank</th>
+                            <th scope="col">Player</th>
+                            <th scope="col">Theme</th>
+                            <th scope="col">Moves</th>
+                            <th scope="col">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" id="about">
+            <h2>How to Play</h2>
+            <ol class="instructions">
+                <li>Choose a Christmas theme and board size.</li>
+                <li>Select a difficulty or use Adaptive mode.</li>
+                <li>Shuffle the board to begin your game.</li>
+                <li>Click, tap, or swipe adjacent tiles into the empty space.</li>
+                <li>Use the arrow keys or Tab and Enter to play with a keyboard.</li>
+                <li>Complete the picture using as few moves as possible.</li>
+            </ol>
+
+            <h3>Adaptive Difficulty</h3>
+            <p>The game analyzes your last three completed puzzles. Fast and efficient results increase the difficulty, while slower results reduce it. Abandoned games do not affect your recommendation.</p>
+
+            <h3>Magic Assistance</h3>
+            <p>Each shuffled puzzle provides three hints and two temporary previews. Use them wisely.</p>
+
+            <h3>Project Information</h3>
+            <p>Santa's Workshop was developed as an individual project for CSC 4370 Web Programming.</p>
+            <p><strong>Developer:</strong> Ki Hyun Park</p>
+            <p><strong>Team:</strong> UG-S03</p>
+            <p><strong>Academic Track:</strong> Undergraduate</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>🎄 Santa's Workshop · Winter 2026</p>
+        <p>Ki Hyun Park | CSC 4370 Web Programming</p>
+    </footer>
+</body>
+</html>
