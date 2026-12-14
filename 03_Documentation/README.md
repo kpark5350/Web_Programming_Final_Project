@@ -96,8 +96,8 @@ This is an individual project. The project implementation, database setup, testi
 
 ## Project Links
 
-Codd Application: 
+Codd Application: https://codd.cs.gsu.edu/~kpark53/WP/PW/PW3/01_Source_Code/index.html
 
-GitHub Repository:
+GitHub Repository: https://github.com/kpark5350/Web_Programming_Final_Project
 
-Presentation Video: 
+Presentation Video: https://drive.google.com/file/d/1f4HbBDGGy3s1LOT9feTRADQGyMAZqw_A/view?usp=sharing
